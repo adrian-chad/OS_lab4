@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <cstring>
+#include <cstdlib>
 #include <unistd.h>
 #include <sys/wait.h>
 #include <fcntl.h>
@@ -11,10 +12,33 @@
 
 int main() {
     std::string filename;
-    size_t capacity = 0;
+    int choice = 0;
 
-    std::cout << "Введите имя бинарного файла: ";
-    std::cin >> filename;
+    std::cout << "Выберите способ получения имени файла:\n";
+    std::cout << "1 - ввести название файла с консоли\n";
+    std::cout << "2 - получить название файла из переменной среды\n";
+    std::cout << "Ваш выбор: ";
+    std::cin >> choice;
+
+    if (choice == 1) {
+        std::cout << "Введите имя бинарного файла: ";
+        std::cin >> filename;
+    } else if (choice == 2) {
+        const char* env_var_name = "KOMAR";
+        const char* env_val = std::getenv(env_var_name);
+
+        if (env_val == nullptr || std::strlen(env_val) == 0) {
+            std::cerr << "Ошибка: переменная среды '" << env_var_name << "' не найдена или пуста.\n";
+            return 1;
+        }
+        filename = env_val;
+        std::cout << "Имя файла получено из переменной среды: " << filename << "\n";
+    } else {
+        std::cerr << "Ошибка: неверный пункт меню.\n";
+        return 1;
+    }
+
+    size_t capacity = 0;
     std::cout << "Введите количество записей в файле: ";
     std::cin >> capacity;
 
